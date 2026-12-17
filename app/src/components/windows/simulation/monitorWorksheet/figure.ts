@@ -6,7 +6,7 @@
 
 import { ANALYSIS_DEFAULTS } from '../../../../constants/analysisDefaults.js';
 import {
-    axisTooltip, cartesianOption, formatChartReadout, lineSeries, valueAxis,
+    axisTooltip, cartesianOption, escapeHtml, formatChartReadout, lineSeries, valueAxis,
 } from '../../../ui/chartOptions.js';
 import { chartTools, plotMargin } from '../../analysis/chrome/plot.js';
 import type { Palette } from '../../../../constants/colorPalettes.ts';
@@ -173,9 +173,9 @@ function signalAtX(row: CurveRow, x: number) {
 
 function tooltipRow(label: string, color: string, value: number) {
     const marker = `<span style="display:inline-block;margin-right:5px;border-radius:5px;`
-        + `width:9px;height:9px;background-color:${color};"></span>`;
+        + `width:9px;height:9px;background-color:${escapeHtml(color)};"></span>`;
     return '<div style="display:flex;gap:14px;align-items:baseline">'
-        + `<span style="flex:1">${marker}${label}</span>`
+        + `<span style="flex:1">${marker}${escapeHtml(label)}</span>`
         + `<span style="font-weight:600">${formatChartReadout(value)} %</span>`
         + '</div>';
 }
