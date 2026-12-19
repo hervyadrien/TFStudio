@@ -42,3 +42,15 @@ it('renders each legend sample with the same stroke pattern as its curve', () =>
         canvasContext.mockRestore();
     }
 });
+
+it('escapes series names that come from a file before ECharts writes them as HTML', () => {
+    const name = '<img src=x onerror="alert(1)">';
+    const read = axisTooltip({ series: [{ name, data: [[500, 1], [600, 2]] }] as never }).formatter as (p: unknown) => string;
+    const all = read([{ axisValue: 550, seriesIndex: 0, value: [550, 1.5], marker: '' }]);
+    const picked = axisTooltip({ include: () => true }).formatter as (p: unknown) => string;
+    const one = picked([{ axisValue: 550, seriesIndex: 0, value: [550, 1.5], marker: '', seriesName: name }]);
+    for (const html of [all, one]) {
+        expect(html).not.toContain('<img');
+        expect(html).toContain('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
+    }
+});

@@ -1,5 +1,5 @@
 import {
-    cartesianOption, formatChartNumber, formatChartReadout, niceTickInterval, tooltipContainer,
+    cartesianOption, escapeHtml, formatChartNumber, formatChartReadout, niceTickInterval, tooltipContainer,
 } from '../../../ui/chartOptions.js';
 import type { Channel, SweepResult } from './tableModel.js';
 type CartesianArgs = NonNullable<Parameters<typeof cartesianOption>[0]>;
@@ -70,8 +70,8 @@ function sweepTooltip(sweepData: SweepResult, colors: Colors, paramName: string,
         formatter: ({ seriesName, value }: { seriesName: string; value: [number, number, number] }) => {
             const wavelength = sweepData.lambda[value[0]]!;
             const parameter = sweepData.paramValues[value[1]]!;
-            return `${seriesName}<br/>λ: ${formatChartReadout(wavelength)} ${units.nm}`
-                + `<br/>${paramName}: ${formatChartReadout(parameter)}`
+            return `${escapeHtml(seriesName)}<br/>λ: ${formatChartReadout(wavelength)} ${units.nm}`
+                + `<br/>${escapeHtml(paramName)}: ${formatChartReadout(parameter)}`
                 + `<br/>${formatChartReadout(value[2])}%`;
         },
     };

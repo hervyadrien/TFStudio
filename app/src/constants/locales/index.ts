@@ -20,24 +20,25 @@ import en from './en.js';
 import ru from './ru.js';
 import zh from './zh.js';
 import it from './it.js';
+import fr from './fr.js';
 
 export const availableLocales = [
   { code: 'en', name: 'English' },
   { code: 'ru', name: 'Русский' },
   { code: 'zh', name: '中文' },
-  { code: 'it', name: 'Italiano' }
+  { code: 'it', name: 'Italiano' },
+  { code: 'fr', name: 'Français' }
 ];
 
 export const draftLocales = [
   { code: 'de', name: 'Deutsch' },
-  { code: 'fr', name: 'Français' },
   { code: 'es', name: 'Español' },
   { code: 'pt', name: 'Português' },
   { code: 'ja', name: '日本語' },
   { code: 'ko', name: '한국어' }
 ];
 
-const locales = { en, ru, zh, it };
+const locales = { en, ru, zh, it, fr };
 
 // The locale objects exactly as written, with no English fill-in. Tooling needs
 // this rather than `getLocale`: the completeness scan reports what a locale is

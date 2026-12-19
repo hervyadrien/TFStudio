@@ -2,6 +2,13 @@
 
 import { getCurrentLocale, getLocale } from '../../constants/locales/index.js';
 import { toCompactExponential, toSignificantFigures } from '../../utils/math/significantFigures.js';
+import { escapeHtml } from '../../utils/report/svgChart/escapeHtml.js';
+
+/**
+ * ECharts writes a formatter's string into the tooltip as HTML. Names that come
+ * from a design, a catalog or a measurement file must go through this first.
+ */
+export { escapeHtml };
 import type {
     EChartsOption, LineSeriesOption, ScatterSeriesOption, GridComponentOption,
     XAxisComponentOption, YAxisComponentOption, TooltipComponentOption,
@@ -402,7 +409,7 @@ function axisRows(params: TooltipRows, include: (row: TooltipRow) => boolean, fo
         `<div style="margin-bottom:3px">${formatX(rows[0]!.axisValue)}</div>`,
         ...rows.map(row => [
             '<div style="display:flex;gap:14px;align-items:baseline">',
-            `<span style="flex:1">${row.marker}${row.seriesName}</span>`,
+            `<span style="flex:1">${row.marker}${escapeHtml(row.seriesName)}</span>`,
             `<span style="font-weight:600">${formatValue(
                 (Array.isArray(row.value) ? row.value[1] : row.value) as number)}${valueSuffix}</span>`,
             '</div>',
@@ -444,7 +451,7 @@ function readingAt(series: ReadSeries, x: number) {
 }
 
 const swatch = (color: unknown) =>
-    `<span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:${color}"></span>`;
+    `<span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:${escapeHtml(color)}"></span>`;
 
 const seriesColor = (series: ReadSeries) =>
     series?.itemStyle?.color || series?.lineStyle?.color || 'transparent';
@@ -477,7 +484,7 @@ function allSeriesRows(params: TooltipRows, series: ReadSeries[], formatValue: R
         if (value == null) return;
         rows.push([
             '<div style="display:flex;gap:14px;align-items:baseline">',
-            `<span style="flex:1">${hit ? hit.marker : swatch(seriesColor(entry))}${entry.name}</span>`,
+            `<span style="flex:1">${hit ? hit.marker : swatch(seriesColor(entry))}${escapeHtml(entry.name)}</span>`,
             `<span style="font-weight:600">${formatValue(value as number)}${valueSuffix}</span>`,
             '</div>',
         ].join(''));

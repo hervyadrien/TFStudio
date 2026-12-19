@@ -2,7 +2,7 @@
 import { matColor } from '../synthesisShared/synthesisHelpers.js';
 import { drawChart, useChartTeardown } from '../../../ui/plotSurface.js';
 import {
-    cartesianOption, formatChartReadout, itemTooltip, lineSeries, scatterSeries, valueAxis,
+    cartesianOption, escapeHtml, formatChartReadout, itemTooltip, lineSeries, scatterSeries, valueAxis,
 } from '../../../ui/chartOptions.js';
 import { buildBoundaryGuides, buildLayerLabels, buildZoneBands } from './plotShapes.js';
 import type { EChartsType, SeriesOption } from 'echarts';
@@ -75,7 +75,7 @@ export function PFunctionPlot({ materials, boundaries, bands, totalZ, selected, 
                 ...itemTooltip(c),
                 formatter: params => {
                     const { seriesName, value } = params as unknown as { seriesName: string; value: [number, number] };
-                    return `${seriesName || 'Candidate'}`
+                    return `${escapeHtml(seriesName || 'Candidate')}`
                         + `<br/>z: ${formatChartReadout(value[0])} ${units.nm}`
                         + `<br/>∂MF/∂d: ${formatChartReadout(value[1])}`;
                 },

@@ -1,7 +1,7 @@
 import { ANALYSIS_DEFAULTS, environmentColor } from '../../../../constants/analysisDefaults.js';
 import { drawChart, useChartTeardown } from '../../../ui/plotSurface.js';
 import {
-  THIN_X_SYMBOL, cartesianOption, chartColors, chartToolbox, formatChartReadout, itemTooltip, lineSeries,
+  THIN_X_SYMBOL, cartesianOption, chartColors, chartToolbox, escapeHtml, formatChartReadout, itemTooltip, lineSeries,
   scatterSeries, squareGrid, valueAxis,
 } from '../../../ui/chartOptions.js';
 import { TargetEditorOverlay } from '../../../ui/TargetEditorOverlay.js';
@@ -295,7 +295,7 @@ function coatingSeries({ path, plane, exposure }: { path: Path; plane: DiagramPl
     series.z = z;
     series.tooltip = {
       formatter: params => [
-        `${name}, ${formatTheta((params.data as { theta: number }).theta)}°`,
+        `${escapeHtml(name)}, ${formatTheta((params.data as { theta: number }).theta)}°`,
         `${plane.axes[0]} ${formatChartReadout((params.value as Point)[0])}   ${plane.axes[1]} ${formatChartReadout((params.value as Point)[1])}`,
       ].join('<br>'),
     };
@@ -338,7 +338,7 @@ function targetSeries(targets: Target[], plane: DiagramPlane, tr: Words, ink: st
   series.labelLayout = { hideOverlap: true };
   series.tooltip = {
     formatter: params => [
-      [tr.chartTarget, (params.data as { label: string }).label].filter(Boolean).join(', '),
+      escapeHtml([tr.chartTarget, (params.data as { label: string }).label].filter(Boolean).join(', ')),
       `${plane.axes[0]} ${formatChartReadout((params.value as Point)[0])}   ${plane.axes[1]} ${formatChartReadout((params.value as Point)[1])}`,
     ].join('<br>'),
   };
