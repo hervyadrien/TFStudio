@@ -64,11 +64,27 @@ Step 'Verification de Git'
 Ensure-Tool 'Git' { Get-Command git.exe -ErrorAction SilentlyContinue } 'Git.Git'
 
 # 2. Depot : clone ou mise a jour sur la branche demandee
-if (!(Test-Path -LiteralPath $Destination)) {
+# Un dossier existant qui n'est pas un depot Git n'est jamais modifie : s'il est
+# vide on clone dedans, sinon on propose un autre dossier.
+function Test-Clonable([string]$Path) {
+    if (!(Test-Path -LiteralPath $Path)) { return $true }
+    $item = Get-Item -LiteralPath $Path
+    return $item.PSIsContainer -and !(Get-ChildItem -LiteralPath $Path -Force | Select-Object -First 1)
+}
+function Test-GitRepo([string]$Path) { return Test-Path -LiteralPath (Join-Path $Path '.git') }
+while (!(Test-Clonable $Destination) -and !(Test-GitRepo $Destination)) {
+    $suggestion = "$Destination-git"; $n = 2
+    while (!(Test-Clonable $suggestion) -and !(Test-GitRepo $suggestion)) { $suggestion = "$Destination-git$n"; $n++ }
+    Write-Host "$Destination existe deja et n'est pas un depot Git : son contenu ne sera pas touche." -ForegroundColor Yellow
+    if ($NonInteractive -or [Console]::IsInputRedirected) { throw "Relancez avec -Destination '$suggestion' (ou un autre dossier vide)." }
+    $answer = Read-Host "Dossier a utiliser a la place [Entree = $suggestion, Q = quitter]"
+    if ($answer -match '^[qQ]$') { throw 'Compilation annulee.' }
+    $Destination = if ($answer) { $answer.Trim('"') } else { $suggestion }
+}
+if (Test-Clonable $Destination) {
     Step "Clonage de $Repo (branche $Branch) dans $Destination"
     Run 'git clone' { git clone --branch $Branch $Repo $Destination }
 } else {
-    if (!(Test-Path -LiteralPath (Join-Path $Destination '.git'))) { throw "$Destination existe mais n'est pas un depot Git. Choisissez un autre dossier avec -Destination." }
     Step "Mise a jour de $Destination sur la branche $Branch"
     $dirty = git -C $Destination status --porcelain
     if ($dirty) { throw "Le depot $Destination contient des modifications locales non commitees. Enregistrez-les ou annulez-les, puis relancez le script." }
