@@ -9,7 +9,7 @@
 
 import { layerSymbol, parseAxisVar, surfaceAxisLabel } from '../../../../../utils/physics/plotQuantities.js';
 import {
-    cartesianOption, chartToolbox, formatChartNumber, formatChartReadout, itemTooltip,
+    cartesianOption, chartToolbox, escapeHtml, formatChartNumber, formatChartReadout, itemTooltip,
     niceAxisBounds,
 } from '../../../../ui/chartOptions.js';
 import { plotMargin } from '../../chrome/plot.js';
@@ -183,7 +183,7 @@ function surfaceTooltip(result: SurfaceResult, xName: string, yName: string, zLa
             [xName, result.x[value[0]!]!],
             [yName, result.y[value[1]!]!],
             [zLabel, value[2]!],
-        ]).join('<br/>'),
+        ]).map(escapeHtml).join('<br/>'),
     };
 }
 
@@ -194,7 +194,7 @@ function surface3DTooltip(xName: string, yName: string, zLabel: string, c: Palet
             [xName, value[0]!],
             [yName, value[1]!],
             [zLabel, value[2]!],
-        ]).join('<br/>'),
+        ]).map(escapeHtml).join('<br/>'),
     };
 }
 

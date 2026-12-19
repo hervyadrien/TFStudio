@@ -1,5 +1,5 @@
 import { ANALYSIS_DEFAULTS } from '../../../../constants/analysisDefaults.js';
-import { cartesianOption, formatChartReadout, itemTooltip, valueAxis } from '../../../ui/chartOptions.js';
+import { cartesianOption, escapeHtml, formatChartReadout, itemTooltip, valueAxis } from '../../../ui/chartOptions.js';
 import { drawChart, useChartTeardown } from '../../../ui/plotSurface.js';
 import { legendAbove, materialBarSeries, plotMargin } from '../chrome/plot.js';
 import { rowValue } from './thicknessModel.js';
@@ -32,8 +32,8 @@ export function buildThicknessOption({
             formatter: params => {
                 const item = params as { dataIndex: number; marker: string; seriesName: string; value: number };
                 return [
-                    `${xTitle} ${labels[item.dataIndex]}`,
-                    `${item.marker}${item.seriesName}&nbsp;&nbsp;<b>${
+                    `${escapeHtml(xTitle)} ${escapeHtml(labels[item.dataIndex])}`,
+                    `${item.marker}${escapeHtml(item.seriesName)}&nbsp;&nbsp;<b>${
                         formatChartReadout(item.value)}${valueSuffix}</b>`,
                 ].join('<br/>');
             },

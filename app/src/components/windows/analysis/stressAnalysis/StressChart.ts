@@ -6,7 +6,7 @@
 
 import { ANALYSIS_DEFAULTS } from '../../../../constants/analysisDefaults.js';
 import { useAnalysisColors } from '../../../../state/AnalysisSettingsContext.js';
-import { cartesianOption, formatChartReadout, itemTooltip, valueAxis } from '../../../ui/chartOptions.js';
+import { cartesianOption, escapeHtml, formatChartReadout, itemTooltip, valueAxis } from '../../../ui/chartOptions.js';
 import { drawChart, useChartTeardown } from '../../../ui/plotSurface.js';
 import { legendAbove, materialBarSeries, plotMargin } from '../chrome/plot.js';
 import { barLabel } from './tableModel.js';
@@ -42,8 +42,8 @@ export function buildStressOption({
             formatter: params => {
                 const item = params as Exclude<TooltipComponentFormatterCallbackParams, unknown[]>;
                 return [
-                    `${sa.axisLayer} ${labels[item.dataIndex]}`,
-                    `${item.marker}${item.seriesName}&nbsp;&nbsp;<b>${
+                    `${escapeHtml(sa.axisLayer)} ${escapeHtml(labels[item.dataIndex])}`,
+                    `${item.marker}${escapeHtml(item.seriesName)}&nbsp;&nbsp;<b>${
                         formatChartReadout(item.value as number)} ${units.MPa}</b>`,
                 ].join('<br/>');
             },
