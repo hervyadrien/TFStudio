@@ -1,9 +1,13 @@
-# Recupere le depot TFStudio sur une branche donnee et compile un executable
+# Met a jour le depot TFStudio sur une branche donnee et compile un executable
 # release Windows x64, sans installeur (commande "Build a release executable"
 # du README).
 #
-# Utilisable sans clone prealable :
-#   powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/hervyadrien/TFStudio/<BRANCHE>/build-local-windows.ps1'))) -Branch '<BRANCHE>'"
+# Usage normal, depuis PowerShell ouvert dans le dossier local du depot :
+#   scripts\windows\maj-build.bat <nom-de-branche>
+# (le .bat appelle ce script avec -Destination = racine du depot).
+#
+# Appele seul, sans -Destination, il clone le depot dans %USERPROFILE%\TFStudio
+# (ou propose un autre dossier si celui-ci existe deja sans etre un depot Git).
 #
 # Prerequis (le script propose de les installer avec WinGet s'ils manquent) :
 # Git, Node.js 24 (>= 24.15) avec npm, Rust x64 MSVC via rustup,
@@ -16,6 +20,7 @@ param(
     [switch]$NonInteractive
 )
 $ErrorActionPreference = 'Stop'
+$Destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
 
 function Step([string]$Text) { Write-Host ''; Write-Host "==> $Text" -ForegroundColor Cyan }
 function Run([string]$Label, [scriptblock]$Command) {
@@ -86,7 +91,8 @@ if (Test-Clonable $Destination) {
     Run 'git clone' { git clone --branch $Branch $Repo $Destination }
 } else {
     Step "Mise a jour de $Destination sur la branche $Branch"
-    $dirty = git -C $Destination status --porcelain
+    # Seuls les fichiers suivis comptent : les fichiers non suivis ne bloquent pas un checkout.
+    $dirty = git -C $Destination status --porcelain --untracked-files=no
     if ($dirty) { throw "Le depot $Destination contient des modifications locales non commitees. Enregistrez-les ou annulez-les, puis relancez le script." }
     Run 'git fetch' { git -C $Destination fetch origin $Branch }
     Run 'git checkout' { git -C $Destination checkout -B $Branch "origin/$Branch" }

@@ -5,3 +5,6 @@ crates/tf-design/tests/data/designs/* -text
 # Bash must also read these directly from a Windows checkout under WSL.
 *.sh text eol=lf
 *.desktop text eol=lf
+
+# cmd.exe needs CRLF line ends in batch files.
+*.bat text eol=crlf
